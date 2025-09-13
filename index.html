@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travax - Travel Expense Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --system-blue: #007AFF;
+      --system-green: #34C759;
+      --system-red: #FF3B30;
+      --system-orange: #FF9500;
+      --system-purple: #AF52DE;
+      --system-gray: #8E8E93;
+      --system-gray-light: #F2F2F7;
+      --system-background: #FFFFFF;
+      --card-background: rgba(255, 255, 255, 0.8);
+      --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --travel-primary: #3A86FF;
+      --travel-secondary: #8338EC;
+      --travel-accent: #FF006E;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #F5F7FA 0%, #E4E9F2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #1C1C1E;
+      padding-bottom: 20px;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: var(--card-background);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      width: 100%;
+      max-width: 400px;
+      padding: 24px;
+      margin: 0 auto;
+      border: 0.5px solid rgba(255, 255, 255, 0.3);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .auth-card {
+      max-width: 450px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--travel-primary), var(--travel-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .app-name {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .tagline {
+      text-align: center;
+      color: var(--system-gray);
+      margin-bottom: 30px;
+      font-size: 16px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--system-gray);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--system-gray-light);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .password-container {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--system-gray);
+      cursor: pointer;
+      width: auto;
+      padding: 0;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--travel-primary);
+    }
+
+    .switch-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 32px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 32px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 28px;
+      width: 28px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--travel-primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    button {
+      background-color: var(--travel-primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 500;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:active {
+      opacity: 0.8;
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      background-color: var(--system-gray-light);
+      color: var(--system-gray);
+    }
+
+    .danger-btn {
+      background-color: var(--system-red);
+      color: white;
+    }
+
+    .success-btn {
+      background-color: var(--system-green);
+      color: white;
+    }
+
+    .travel-btn {
+      background: linear-gradient(135deg, var(--travel-primary), var(--travel-secondary));
+      color: white;
+    }
+
+    .result {
+      margin-top: 24px;
+      padding: 16px;
+      background-color: var(--system-gray-light);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .history {
+      margin-top: 20px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history h3 {
+      font-size: 17px;
+      color: var(--system-gray);
+    }
+
+    .history-list {
+      list-style: none;
+    }
+
+    .history-list li {
+      padding: 12px 0;
+      border-bottom: 0.5px solid rgba(0, 0, 0, 0.05);
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-list li .expense-amount {
+      font-weight: 600;
+    }
+
+    .app-switcher {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .app-switcher button {
+      width: auto;
+      padding: 10px 16px;
+      margin: 0;
+      border-radius: 20px;
+      flex: 1;
+      min-width: 80px;
+    }
+
+    .app-switcher button.active {
+      background-color: var(--travel-primary);
+      color: white;
+    }
+
+    .app-switcher button:not(.active) {
+      background-color: var(--system-gray-light);
+      color: var(--system-gray);
+    }
+
+    .view-expenses-btn {
+      margin-top: 10px;
+    }
+
+    .budget-progress {
+      margin: 20px 0;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background-color: var(--system-gray-light);
+      border-radius: 5px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      background-color: var(--system-green);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .progress.over-budget {
+      background-color: var(--system-red);
+    }
+
+    .budget-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+      font-size: 14px;
+    }
+
+    .budget-summary {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: var(--system-gray-light);
+      border-radius: 10px;
+    }
+
+    .budget-summary-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .budget-summary-item:last-child {
+      margin-bottom: 0;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      font-weight: 600;
+    }
+
+    .auth-links {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .auth-links a {
+      color: var(--travel-primary);
+      text-decoration: none;
+    }
+
+    .password-requirements {
+      font-size: 12px;
+      color: var(--system-gray);
+      margin-top: 5px;
+    }
+
+    .travel-category {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .category-pill {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background-color: var(--system-gray-light);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .category-pill.active {
+      background-color: var(--travel-primary);
+      color: white;
+    }
+
+    .travel-icon {
+      margin-right: 8px;
+    }
+
+    body.dark {
+      background: linear-gradient(135deg, #121212 0%, #000000 100%);
+      color: #FFFFFF;
+    }
+
+    body.dark .card {
+      background: rgba(28, 28, 30, 0.8);
+      border: 0.5px solid rgba(255, 255, 255, 0.1);
+    }
+
+    body.dark input,
+    body.dark select {
+      background-color: #2C2C2E;
+      color: white;
+    }
+
+    body.dark .result,
+    body.dark .budget-summary {
+      background-color: #2C2C2E;
+    }
+
+    body.dark .history-list li,
+    body.dark .budget-summary-item:last-child {
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    body.dark .secondary-btn {
+      background-color: #2C2C2E;
+      color: white;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Authentication Cards -->
+  <div class="container" id="authContainer">
+    <!-- Sign Up Card -->
+    <div class="card auth-card" id="signupCard">
+      <h1 class="app-name">Travax</h1>
+      <p class="tagline">A smart companion for travelers</p>
+      
+      <h2>Create Account</h2>
+      
+      <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" id="signupName" placeholder="Enter your name" />
+      </div>
+      
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="signupEmail" placeholder="Enter your email" />
+      </div>
+      
+      <div class="input-group">
+        <label>Password</label>
+        <div class="password-container">
+          <input type="password" id="signupPassword" placeholder="Create a password" />
+          <button class="toggle-password" onclick="togglePassword('signupPassword')">
+            <i class="far fa-eye"></i>
+          </button>
+        </div>
+        <div class="password-requirements">
+          Must be at least 8 characters with letters, numbers, and special symbols
+        </div>
+      </div>
+      
+      <button class="travel-btn" onclick="signUp()">Create Account</button>
+      
+      <div class="auth-links">
+        Already have an account? <a href="#" onclick="showLogin()">Login</a>
+      </div>
+    </div>
+    
+    <!-- Login Card -->
+    <div class="card auth-card hidden" id="loginCard">
+      <h1 class="app-name">Travax</h1>
+      <p class="tagline">A smart companion for travelers</p>
+      
+      <h2>Welcome Back</h2>
+      
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="Enter your email" />
+      </div>
+      
+      <div class="input-group">
+        <label>Password</label>
+        <div class="password-container">
+          <input type="password" id="loginPassword" placeholder="Enter your password" />
+          <button class="toggle-password" onclick="togglePassword('loginPassword')">
+            <i class="far fa-eye"></i>
+          </button>
+        </div>
+      </div>
+      
+      <button class="travel-btn" onclick="login()">Login</button>
+      
+      <div class="auth-links">
+        Don't have an account? <a href="#" onclick="showSignup()">Sign Up</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Content (Hidden until authenticated) -->
+  <div class="container hidden" id="appContainer">
+    <div class="app-switcher">
+      <button id="expensesBtn" class="active" onclick="switchApp('addExpense')"><i class="fas fa-receipt travel-icon"></i> Expenses</button>
+      <button id="budgetBtn" onclick="switchApp('budget')"><i class="fas fa-wallet travel-icon"></i> Budget</button>
+      <button id="reportsBtn" onclick="switchApp('reports')"><i class="fas fa-chart-pie travel-icon"></i> Reports</button>
+      <button id="converterBtn" onclick="switchApp('converter')"><i class="fas fa-exchange-alt travel-icon"></i> Currency</button>
+    </div>
+    
+    <!-- Add Expense Card -->
+    <div class="card" id="addExpenseCard">
+      <h1>Add Travel Expense</h1>
+      
+      <div class="input-group">
+        <label>Title</label>
+        <input type="text" id="expenseTitle" placeholder="Enter expense title" />
+      </div>
+      
+      <div class="input-group">
+        <label>Description</label>
+        <input type="text" id="expenseDesc" placeholder="Enter description (optional)" />
+      </div>
+      
+      <div class="input-group">
+        <label>Category</label>
+        <div class="travel-category">
+          <div class="category-pill active" data-category="transport">Transport</div>
+          <div class="category-pill" data-category="accommodation">Accommodation</div>
+          <div class="category-pill" data-category="food">Food</div>
+          <div class="category-pill" data-category="activities">Activities</div>
+          <div class="category-pill" data-category="shopping">Shopping</div>
+        </div>
+      </div>
+      
+      <div class="input-group">
+        <label>Amount</label>
+        <input type="number" id="expenseAmount" placeholder="Enter amount" inputmode="decimal" />
+      </div>
+      
+      <div class="input-group">
+        <label>Currency</label>
+        <select id="expenseCurrency"></select>
+      </div>
+      
+      <button onclick="addExpense()">Add Expense</button>
+      
+      <button class="view-expenses-btn secondary-btn" onclick="switchApp('viewExpenses')">View All Expenses</button>
+    </div>
+    
+    <!-- View Expenses Card -->
+    <div class="card hidden" id="viewExpensesCard">
+      <h1>Expense History</h1>
+      
+      <div class="history">
+        <div class="history-header">
+          <h3>Your Travel Expenses</h3>
+          <button class="danger-btn" onclick="clearExpenses()">Clear All</button>
+        </div>
+        <ul class="history-list" id="expensesList"></ul>
+      </div>
+      
+      <button class="secondary-btn" onclick="switchApp('addExpense')">Add New Expense</button>
+    </div>
+    
+    <!-- Budget Card -->
+    <div class="card hidden" id="budgetCard">
+      <h1>Travel Budget</h1>
+      
+      <div class="input-group">
+        <label>Budget Period</label>
+        <select id="budgetPeriod" onchange="loadBudget()">
+          <option value="day">Daily</option>
+          <option value="week">Weekly</option>
+          <option value="month">Monthly</option>
+          <option value="trip">Entire Trip</option>
+        </select>
+      </div>
+      
+      <div class="input-group">
+        <label>Budget Currency</label>
+        <select id="budgetCurrency"></select>
+      </div>
+      
+      <div class="input-group">
+        <label>Budget Amount</label>
+        <input type="number" id="budgetAmount" placeholder="Enter budget amount" inputmode="decimal" />
+      </div>
+      
+      <button class="success-btn" onclick="saveBudget()">Save Budget</button>
+      
+      <div class="budget-progress">
+        <h3>Budget Progress</h3>
+        <div class="progress-bar">
+          <div class="progress" id="budgetProgressBar"></div>
+        </div>
+        <div class="budget-stats">
+          <span id="spentAmount">$0 spent</span>
+          <span id="remainingAmount">$0 remaining</span>
+        </div>
+      </div>
+      
+      <div class="budget-summary">
+        <div class="budget-summary-item">
+          <span>Budget:</span>
+          <span id="budgetSummaryAmount">$0</span>
+        </div>
+        <div class="budget-summary-item">
+          <span>Spent:</span>
+          <span id="budgetSummarySpent">$0</span>
+        </div>
+        <div class="budget-summary-item">
+          <span>Remaining:</span>
+          <span id="budgetSummaryRemaining">$0</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Currency Converter Card -->
+    <div class="card hidden" id="converterCard">
+      <h1>Currency Converter</h1>
+      
+      <div class="input-group">
+        <label>Amount</label>
+        <input type="number" id="amount" placeholder="Enter amount" inputmode="decimal" />
+      </div>
+      
+      <div class="input-group">
+        <label>From Currency</label>
+        <select id="fromCurrency"></select>
+      </div>
+      
+      <div class="input-group">
+        <label>To Currency</label>
+        <select id="toCurrency"></select>
+      </div>
+      
+      <button onclick="convertCurrency()">Convert</button>
+      
+      <div class="result" id="result">Converted amount will appear here</div>
+      
+      <div class="history">
+        <div class="history-header">
+          <h3>Conversion History</h3>
+          <button class="secondary-btn" onclick="clearHistory()">Clear History</button>
+        </div>
+        <ul class="history-list" id="history"></ul>
+      </div>
+    </div>
+
+    <!-- Reports Card -->
+    <div class="card hidden" id="reportsCard">
+      <h1>Travel Spending Reports</h1>
+      
+      <div class="input-group">
+        <label>Report Period</label>
+        <select id="reportPeriod" onchange="generateReport()">
+          <option value="week">Weekly</option>
+          <option value="month">Monthly</option>
+          <option value="custom">Custom Range</option>
+        </select>
+      </div>
+      
+      <div class="input-group" id="customRangeGroup" style="display: none;">
+        <label>Custom Range</label>
+        <div style="display: flex; gap: 10px;">
+          <input type="date" id="startDate" style="flex: 1;">
+          <input type="date" id="endDate" style="flex: 1;">
+        </div>
+      </div>
+      
+      <div class="chart-container" style="margin-top: 20px;">
+        <canvas id="spendingChart"></canvas>
+      </div>
+      
+      <div class="report-summary" style="margin-top: 20px;">
+        <h3>Summary</h3>
+        <div class="budget-summary-item">
+          <span>Total Spent:</span>
+          <span id="totalSpent">$0</span>
+        </div>
+        <div class="budget-summary-item">
+          <span>Average Daily:</span>
+          <span id="avgDaily">$0</span>
+        </div>
+        <div class="budget-summary-item">
+          <span>Highest Day:</span>
+          <span id="highestDay">$0</span>
+        </div>
+      </div>
+      
+      <button class="secondary-btn" onclick="switchApp('addExpense')">Back to Expenses</button>
+    </div>
+  </div>
+  
+  <script>
+    // DOM Elements
+    const authContainer = document.getElementById("authContainer");
+    const appContainer = document.getElementById("appContainer");
+    const signupCard = document.getElementById("signupCard");
+    const loginCard = document.getElementById("loginCard");
+    
+    const fromCurrency = document.getElementById("fromCurrency");
+    const toCurrency = document.getElementById("toCurrency");
+    const expenseCurrency = document.getElementById("expenseCurrency");
+    const budgetCurrency = document.getElementById("budgetCurrency");
+    const result = document.getElementById("result");
+    const converterBtn = document.getElementById("converterBtn");
+    const expensesBtn = document.getElementById("expensesBtn");
+    const budgetBtn = document.getElementById("budgetBtn");
+    const converterCard = document.getElementById("converterCard");
+    const addExpenseCard = document.getElementById("addExpenseCard");
+    const viewExpensesCard = document.getElementById("viewExpensesCard");
+    const budgetCard = document.getElementById("budgetCard");
+    
+    // Budget elements
+    const budgetPeriod = document.getElementById("budgetPeriod");
+    const budgetAmount = document.getElementById("budgetAmount");
+    const budgetProgressBar = document.getElementById("budgetProgressBar");
+    const spentAmount = document.getElementById("spentAmount");
+    const remainingAmount = document.getElementById("remainingAmount");
+    const budgetSummaryAmount = document.getElementById("budgetSummaryAmount");
+    const budgetSummarySpent = document.getElementById("budgetSummarySpent");
+    const budgetSummaryRemaining = document.getElementById("budgetSummaryRemaining");
+    
+    const API_URL = "https://api.frankfurter.app";
+    let currentUser = null;
+    let spendingChart = null;
+    
+    // Authentication Functions
+    function showSignup() {
+      signupCard.classList.remove("hidden");
+      loginCard.classList.add("hidden");
+    }
+    
+    function showLogin() {
+      signupCard.classList.add("hidden");
+      loginCard.classList.remove("hidden");
+    }
+    
+    function togglePassword(inputId) {
+      const passwordInput = document.getElementById(inputId);
+      const toggleIcon = passwordInput.nextElementSibling.querySelector('i');
+      
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.classList.remove('fa-eye');
+        toggleIcon.classList.add('fa-eye-slash');
+      } else {
+        passwordInput.type = 'password';
+        toggleIcon.classList.remove('fa-eye-slash');
+        toggleIcon.classList.add('fa-eye');
+      }
+    }
+    
+    function validatePassword(password) {
+      // At least 8 characters, with letters, numbers and special symbols
+      const regex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
+      return regex.test(password);
+    }
+    
+    function signUp() {
+      const name = document.getElementById("signupName").value;
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+      
+      if (!name || !email || !password) {
+        alert("Please fill in all fields");
+        return;
+      }
+      
+      if (!validatePassword(password)) {
+        alert("Password must be at least 8 characters and include letters, numbers, and special symbols");
+        return;
+      }
+      
+      // Get existing users or create empty array
+      const users = JSON.parse(localStorage.getItem("travaxUsers")) || [];
+      
+      // Check if user already exists
+      if (users.some(user => user.email === email)) {
+        alert("User with this email already exists");
+        return;
+      }
+      
+      // Add new user
+      users.push({
+        name,
+        email,
+        password // Note: In a real app, you should hash the password
+      });
+      
+      // Save users
+      localStorage.setItem("travaxUsers", JSON.stringify(users));
+      
+      // Set as current user
+      currentUser = { name, email };
+      localStorage.setItem("currentUser", JSON.stringify(currentUser));
+      
+      // Initialize user data
+      initializeUserData();
+      
+      // Switch to app view
+      showApp();
+      
+      alert("Account created successfully!");
+    }
+    
+    function login() {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      
+      if (!email || !password) {
+        alert("Please enter both email and password");
+        return;
+      }
+      
+      // Get users
+      const users = JSON.parse(localStorage.getItem("travaxUsers")) || [];
+      
+      // Find user
+      const user = users.find(u => u.email === email && u.password === password);
+      
+      if (!user) {
+        alert("Invalid email or password");
+        return;
+      }
+      
+      // Set as current user
+      currentUser = { name: user.name, email: user.email };
+      localStorage.setItem("currentUser", JSON.stringify(currentUser));
+      
+      // Switch to app view
+      showApp();
+    }
+    
+    function showApp() {
+      authContainer.classList.add("hidden");
+      appContainer.classList.remove("hidden");
+      
+      // Initialize app components
+      populateCurrencies();
+      renderHistory();
+      renderExpenses();
+      loadBudget();
+      
+      // Set add expense as default view
+      switchApp('addExpense');
+    }
+    
+    function hideApp() {
+      authContainer.classList.remove("hidden");
+      appContainer.classList.add("hidden");
+      showLogin();
+    }
+    
+    function initializeUserData() {
+      // Initialize user-specific data with empty arrays
+      const userKey = `travaxData_${currentUser.email}`;
+      const userData = JSON.parse(localStorage.getItem(userKey)) || {
+        expenses: [],
+        budget: {},
+        conversionHistory: []
+      };
+      
+      localStorage.setItem(userKey, JSON.stringify(userData));
+    }
+    
+    function getUserData() {
+      if (!currentUser) return null;
+      const userKey = `travaxData_${currentUser.email}`;
+      return JSON.parse(localStorage.getItem(userKey)) || {
+        expenses: [],
+        budget: {},
+        conversionHistory: []
+      };
+    }
+    
+    function saveUserData(data) {
+      if (!currentUser) return;
+      const userKey = `travaxData_${currentUser.email}`;
+      localStorage.setItem(userKey, JSON.stringify(data));
+    }
+    
+    // Populate currency dropdowns
+    async function populateCurrencies() {
+      try {
+        const res = await fetch(`${API_URL}/currencies`);
+        const currencies = await res.json();
+        
+        // Clear any existing options first
+        fromCurrency.innerHTML = '';
+        toCurrency.innerHTML = '';
+        expenseCurrency.innerHTML = '';
+        budgetCurrency.innerHTML = '';
+        
+        for (let code in currencies) {
+          let option1 = new Option(`${code} - ${currencies[code]}`, code);
+          let option2 = new Option(`${code} - ${currencies[code]}`, code);
+          let option3 = new Option(`${code} - ${currencies[code]}`, code);
+          let option4 = new Option(`${code} - ${currencies[code]}`, code);
+          fromCurrency.add(option1);
+          toCurrency.add(option2);
+          expenseCurrency.add(option3);
+          budgetCurrency.add(option4);
+        }
+        
+        // Set default values after populating
+        fromCurrency.value = "USD";
+        toCurrency.value = "EUR";
+        expenseCurrency.value = "USD";
+        budgetCurrency.value = "USD";
+        
+      } catch (error) {
+        console.error("Error fetching currencies:", error);
+        result.textContent = "Error loading currencies. Please try again later.";
+      }
+    }
+    
+    // Convert currency
+    function convertCurrency() {
+      const amount = document.getElementById("amount").value;
+      const from = fromCurrency.value;
+      const to = toCurrency.value;
+      
+      if (!amount || isNaN(amount)) {
+        result.textContent = "Please enter a valid amount";
+        return;
+      }
+      
+      if (from === to) {
+        result.textContent = "Please select different currencies";
+        return;
+      }
+      
+      // Show loading state
+      result.textContent = "Converting...";
+      
+      fetch(`${API_URL}/latest?amount=${amount}&from=${from}&to=${to}`)
+        .then(res => res.json())
+        .then(data => {
+          const converted = `${amount} ${from} = ${data.rates[to].toFixed(2)} ${to}`;
+          result.textContent = converted;
+          
+          // Save to history
+          const userData = getUserData();
+          let history = userData.conversionHistory || [];
+          history.unshift({
+            date: new Date().toLocaleString(),
+            conversion: converted
+          });
+          history = history.slice(0, 5); // Keep only 5 most recent
+          userData.conversionHistory = history;
+          saveUserData(userData);
+          renderHistory();
+        })
+        .catch(error => {
+          result.textContent = "Error converting currency";
+          console.error(error);
+        });
+    }
+    
+    // Render conversion history
+    function renderHistory() {
+      const historyList = document.getElementById("history");
+      historyList.innerHTML = "";
+      
+      const userData = getUserData();
+      const history = userData.conversionHistory || [];
+      
+      if (history.length === 0) {
+        historyList.innerHTML = "<li>No conversion history yet</li>";
+        return;
+      }
+      
+      history.forEach(item => {
+        const li = document.createElement("li");
+        li.innerHTML = `<div>${item.conversion}</div><small>${item.date}</small>`;
+        historyList.appendChild(li);
+      });
+    }
+    
+    // Clear history
+    function clearHistory() {
+      const userData = getUserData();
+      userData.conversionHistory = [];
+      saveUserData(userData);
+      renderHistory();
+    }
+    
+    // Add expense
+    function addExpense() {
+      const title = document.getElementById("expenseTitle").value;
+      const desc = document.getElementById("expenseDesc").value;
+      const amount = document.getElementById("expenseAmount").value;
+      const currency = expenseCurrency.value;
+      const category = document.querySelector(".category-pill.active").dataset.category;
+      
+      if (!title || !amount || isNaN(amount)) {
+        alert("Please enter a valid title and amount");
+        return;
+      }
+      
+      const expense = {
+        id: Date.now(),
+        title: title,
+        desc: desc,
+        amount: parseFloat(amount),
+        currency: currency,
+        category: category,
+        date: new Date().toLocaleString(),
+        timestamp: Date.now()
+      };
+      
+      const userData = getUserData();
+      let expenses = userData.expenses || [];
+      expenses.unshift(expense);
+      userData.expenses = expenses;
+      saveUserData(userData);
+      
+      // Clear inputs
+      document.getElementById("expenseTitle").value = "";
+      document.getElementById("expenseDesc").value = "";
+      document.getElementById("expenseAmount").value = "";
+      
+      renderExpenses();
+      
+      // Update budget if on budget screen
+      if (!budgetCard.classList.contains("hidden")) {
+        updateBudgetProgress();
+      }
+      
+      // Show success message
+      alert("Expense added successfully!");
+    }
+    
+    // Render expenses
+    function renderExpenses() {
+      const expensesList = document.getElementById("expensesList");
+      expensesList.innerHTML = "";
+      
+      const userData = getUserData();
+      const expenses = userData.expenses || [];
+      
+      if (expenses.length === 0) {
+        expensesList.innerHTML = "<li>No expenses recorded yet</li>";
+        return;
+      }
+      
+      expenses.forEach(expense => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div>
+            <strong>${expense.title}</strong>
+            <small>${getCategoryIcon(expense.category)} ${expense.category}</small>
+            ${expense.desc ? `<small>${expense.desc}</small>` : ''}
+            <small>${expense.date}</small>
+          </div>
+          <div class="expense-amount">
+            ${expense.amount.toFixed(2)} ${expense.currency}
+            <button class="danger-btn" style="margin-left: 10px; padding: 5px 10px;" onclick="deleteExpense(${expense.id})">Delete</button>
+          </div>
+        `;
+        expensesList.appendChild(li);
+      });
+    }
+    
+    function getCategoryIcon(category) {
+      const icons = {
+        transport: "🚗",
+        accommodation: "🏨",
+        food: "🍕",
+        activities: "🎭",
+        shopping: "🛍️"
+      };
+      return icons[category] || "💰";
+    }
+    
+    // Delete expense
+    function deleteExpense(id) {
+      const userData = getUserData();
+      let expenses = userData.expenses || [];
+      expenses = expenses.filter(expense => expense.id !== id);
+      userData.expenses = expenses;
+      saveUserData(userData);
+      renderExpenses();
+      
+      // Update budget if on budget screen
+      if (!budgetCard.classList.contains("hidden")) {
+        updateBudgetProgress();
+      }
+    }
+    
+    // Clear all expenses
+    function clearExpenses() {
+      if (confirm("Are you sure you want to delete all expenses?")) {
+        const userData = getUserData();
+        userData.expenses = [];
+        saveUserData(userData);
+        renderExpenses();
+        
+        // Update budget if on budget screen
+        if (!budgetCard.classList.contains("hidden")) {
+          updateBudgetProgress();
+        }
+      }
+    }
+    
+    // Save budget
+    function saveBudget() {
+      const period = budgetPeriod.value;
+      const amount = parseFloat(budgetAmount.value);
+      const currency = budgetCurrency.value;
+      
+      if (isNaN(amount) || amount <= 0) {
+        alert("Please enter a valid budget amount");
+        return;
+      }
+      
+      const budget = {
+        period: period,
+        amount: amount,
+        currency: currency,
+        createdAt: Date.now()
+      };
+      
+      const userData = getUserData();
+      userData.budget = budget;
+      saveUserData(userData);
+      updateBudgetProgress();
+      alert("Budget saved successfully!");
+    }
+    
+    // Load budget
+    function loadBudget() {
+      const userData = getUserData();
+      const budget = userData.budget || {};
+      
+      if (budget.period) {
+        budgetPeriod.value = budget.period;
+      }
+      
+      if (budget.amount) {
+        budgetAmount.value = budget.amount;
+      }
+      
+      if (budget.currency) {
+        budgetCurrency.value = budget.currency;
+      }
+      
+      updateBudgetProgress();
+    }
+    
+    // Get start of week (Sunday)
+    function getStartOfWeek(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day;
+      const startOfWeek = new Date(d.setDate(diff));
+      startOfWeek.setHours(0, 0, 0, 0);
+      return startOfWeek;
+    }
+    
+    // Update budget progress
+    function updateBudgetProgress() {
+      const userData = getUserData();
+      const budget = userData.budget || {};
+      const expenses = userData.expenses || [];
+      const period = budgetPeriod.value;
+      const budgetCurrency = budget.currency || "USD";
+      
+      if (!budget.amount) {
+        // No budget set
+        budgetProgressBar.style.width = "0%";
+        spentAmount.textContent = `0 ${budgetCurrency} spent`;
+        remainingAmount.textContent = `0 ${budgetCurrency} remaining`;
+        budgetSummaryAmount.textContent = `0 ${budgetCurrency}`;
+        budgetSummarySpent.textContent = `0 ${budgetCurrency}`;
+        budgetSummaryRemaining.textContent = `0 ${budgetCurrency}`;
+        return;
+      }
+      
+      // Calculate time range based on period
+      const now = new Date();
+      let startDate;
+      
+      if (period === "day") {
+        // Start of current day
+        startDate = new Date(now);
+        startDate.setHours(0, 0, 0, 0);
+      } else if (period === "week") {
+        // Start of current week (Sunday)
+        startDate = getStartOfWeek(now);
+      } else if (period === "month") {
+        // Start of current month
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      } else {
+        // Entire trip - use first expense date or current month if no expenses
+        if (expenses.length > 0) {
+          startDate = new Date(Math.min(...expenses.map(e => e.timestamp)));
+        } else {
+          startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        }
+      }
+      
+      // Filter expenses for current period and matching currency
+      const periodExpenses = expenses.filter(expense => {
+        return expense.timestamp >= startDate.getTime() && 
+               expense.currency === budgetCurrency;
+      });
+      
+      // Calculate total spent
+      const totalSpent = periodExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+      const remaining = Math.max(0, budget.amount - totalSpent);
+      const percentage = Math.min(100, (totalSpent / budget.amount) * 100);
+      
+      // Update UI
+      budgetProgressBar.style.width = `${percentage}%`;
+      budgetProgressBar.classList.toggle("over-budget", totalSpent > budget.amount);
+      
+      spentAmount.textContent = `${totalSpent.toFixed(2)} ${budgetCurrency} spent`;
+      remainingAmount.textContent = `${remaining.toFixed(2)} ${budgetCurrency} remaining`;
+      
+      budgetSummaryAmount.textContent = `${budget.amount.toFixed(2)} ${budgetCurrency}`;
+      budgetSummarySpent.textContent = `${totalSpent.toFixed(2)} ${budgetCurrency}`;
+      budgetSummaryRemaining.textContent = `${remaining.toFixed(2)} ${budgetCurrency}`;
+    }
+    
+    // Clear all app data
+    function clearAllData() {
+      if (confirm("Are you sure you want to delete ALL app data? This cannot be undone.")) {
+        if (currentUser) {
+          const userKey = `travaxData_${currentUser.email}`;
+          localStorage.removeItem(userKey);
+        }
+        renderHistory();
+        renderExpenses();
+        loadBudget();
+        alert("All data has been cleared.");
+        switchApp('addExpense');
+      }
+    }
+    
+    // Switch between apps
+    function switchApp(app) {
+      // Hide all cards first
+      converterCard.classList.add("hidden");
+      addExpenseCard.classList.add("hidden");
+      viewExpensesCard.classList.add("hidden");
+      budgetCard.classList.add("hidden");
+      reportsCard.classList.add("hidden");
+      
+      // Remove active class from all buttons
+      converterBtn.classList.remove("active");
+      expensesBtn.classList.remove("active");
+      budgetBtn.classList.remove("active");
+      reportsBtn.classList.remove("active");
+      
+      // Show selected card and set active button
+      if (app === 'converter') {
+        converterCard.classList.remove("hidden");
+        converterBtn.classList.add("active");
+      } else if (app === 'addExpense') {
+        addExpenseCard.classList.remove("hidden");
+        expensesBtn.classList.add("active");
+      } else if (app === 'viewExpenses') {
+        viewExpensesCard.classList.remove("hidden");
+        renderExpenses();
+      } else if (app === 'budget') {
+        budgetCard.classList.remove("hidden");
+        budgetBtn.classList.add("active");
+        loadBudget();
+      } else if (app === 'reports') {
+        reportsCard.classList.remove("hidden");
+        reportsBtn.classList.add("active");
+        // Set default dates for custom range
+        const today = new Date().toISOString().split('T')[0];
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        const weekAgoStr = weekAgo.toISOString().split('T')[0];
+        startDate.value = weekAgoStr;
+        endDate.value = today;
+        generateReport();
+      }
+    }
+    
+    // Initialize
+    window.onload = () => {
+      // Check if user is logged in
+      const savedUser = localStorage.getItem("currentUser");
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        showApp();
+      } else {
+        hideApp();
+      }
+      
+      // Set up category selection
+      const categoryPills = document.querySelectorAll('.category-pill');
+      categoryPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          categoryPills.forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+        });
+      });
+      
+      // Add event listener for Enter key
+      document.getElementById("amount").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+          convertCurrency();
+        }
+      });
+      
+      document.getElementById("expenseAmount").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+          addExpense();
+        }
+      });
+      
+      document.getElementById("budgetAmount").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+          saveBudget();
+        }
+      });
+      
+      document.getElementById("signupPassword").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+          signUp();
+        }
+      });
+      
+      document.getElementById("loginPassword").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+          login();
+        }
+      });
+    };
+    
+    // DOM elements for reports
+    const reportsBtn = document.getElementById("reportsBtn");
+    const reportsCard = document.getElementById("reportsCard");
+    const reportPeriod = document.getElementById("reportPeriod");
+    const customRangeGroup = document.getElementById("customRangeGroup");
+    const startDate = document.getElementById("startDate");
+    const endDate = document.getElementById("endDate");
+    
+    // Toggle custom date range visibility
+    reportPeriod.addEventListener("change", function() {
+      customRangeGroup.style.display = this.value === "custom" ? "block" : "none";
+    });
+    
+    // Generate spending report
+    function generateReport() {
+      const period = reportPeriod.value;
+      const userData = getUserData();
+      const expenses = userData.expenses || [];
+      const budget = userData.budget || {};
+      const currency = budget.currency || "USD";
+      
+      // Filter expenses by currency
+      const filteredExpenses = expenses.filter(e => e.currency === currency);
+      
+      if (filteredExpenses.length === 0) {
+        alert(`No expenses found in ${currency}`);
+        return;
+      }
+      
+      let dateRanges = [];
+      let labels = [];
+      let data = [];
+      
+      const now = new Date();
+      
+      if (period === "week") {
+        // Weekly report - last 7 days
+        for (let i = 6; i >= 0; i--) {
+          const date = new Date();
+          date.setDate(date.getDate() - i);
+          const dateStr = date.toLocaleDateString(undefined, { weekday: 'short' });
+          
+          labels.push(dateStr);
+          
+          const dayStart = new Date(date);
+          dayStart.setHours(0, 0, 0, 0);
+          const dayEnd = new Date(date);
+          dayEnd.setHours(23, 59, 59, 999);
+          
+          const dayExpenses = filteredExpenses.filter(e => {
+            const expenseDate = new Date(e.timestamp);
+            return expenseDate >= dayStart && expenseDate <= dayEnd;
+          });
+          
+          const dayTotal = dayExpenses.reduce((sum, e) => sum + e.amount, 0);
+          data.push(dayTotal);
+        }
+      } 
+      else if (period === "month") {
+        // Monthly report - last 30 days
+        for (let i = 29; i >= 0; i--) {
+          const date = new Date();
+          date.setDate(date.getDate() - i);
+          const dateStr = date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+          
+          labels.push(dateStr);
+          
+          const dayStart = new Date(date);
+          dayStart.setHours(0, 0, 0, 0);
+          const dayEnd = new Date(date);
+          dayEnd.setHours(23, 59, 59, 999);
+          
+          const dayExpenses = filteredExpenses.filter(e => {
+            const expenseDate = new Date(e.timestamp);
+            return expenseDate >= dayStart && expenseDate <= dayEnd;
+          });
+          
+          const dayTotal = dayExpenses.reduce((sum, e) => sum + e.amount, 0);
+          data.push(dayTotal);
+        }
+      }
+      else if (period === "custom") {
+        // Custom date range
+        if (!startDate.value || !endDate.value) {
+          alert("Please select both start and end dates");
+          return;
+        }
+        
+        const start = new Date(startDate.value);
+        const end = new Date(endDate.value);
+        
+        if (start > end) {
+          alert("Start date must be before end date");
+          return;
+        }
+        
+        // Calculate days between dates
+        const diffTime = Math.abs(end - start);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        for (let i = 0; i <= diffDays; i++) {
+          const date = new Date(start);
+          date.setDate(date.getDate() + i);
+          const dateStr = date.toLocaleDateString();
+          
+          labels.push(dateStr);
+          
+          const dayStart = new Date(date);
+          dayStart.setHours(0, 0, 0, 0);
+          const dayEnd = new Date(date);
+          dayEnd.setHours(23, 59, 59, 999);
+          
+          const dayExpenses = filteredExpenses.filter(e => {
+            const expenseDate = new Date(e.timestamp);
+            return expenseDate >= dayStart && expenseDate <= dayEnd;
+          });
+          
+          const dayTotal = dayExpenses.reduce((sum, e) => sum + e.amount, 0);
+          data.push(dayTotal);
+        }
+      }
+      
+      // Update summary
+      const total = data.reduce((sum, val) => sum + val, 0);
+      const avg = total / data.length;
+      const max = Math.max(...data);
+      
+      document.getElementById("totalSpent").textContent = `${total.toFixed(2)} ${currency}`;
+      document.getElementById("avgDaily").textContent = `${avg.toFixed(2)} ${currency}`;
+      document.getElementById("highestDay").textContent = `${max.toFixed(2)} ${currency}`;
+      
+      // Create or update chart
+      const ctx = document.getElementById('spendingChart').getContext('2d');
+      
+      if (spendingChart) {
+        spendingChart.destroy();
+      }
+      
+      spendingChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `Spending (${currency})`,
+            data: data,
+            backgroundColor: '#3A86FF',
+            borderColor: '#3A86FF',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: `Amount (${currency})`
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'Date'
+              }
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
